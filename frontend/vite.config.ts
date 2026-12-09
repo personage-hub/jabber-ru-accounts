@@ -4,7 +4,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react()],
   server: {
-    // В разработке API проксируется на бэкенд Litestar.
     proxy: { "/api": "http://localhost:8000" },
   },
   test: {

@@ -1,0 +1,15 @@
+.env
+.coverage
+.gitignore
+.idea
+.ruff_cache
+.vscode
+.git
+.pytest_cache
+.DS_Store
+*.md
+*.yml
+Dockerfile
+**/__pycache__
+.hypothesis
+.venv

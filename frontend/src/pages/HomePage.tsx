@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 
-/** Главная: регистрация, вход и восстановление доступны с первого экрана. */
 export function HomePage() {
   return (
     <section className="home">

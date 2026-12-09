@@ -9,3 +9,7 @@ node_modules/
 dist/
 *.db
 *.tsbuildinfo
+.coverage
+coverage.xml
+htmlcov/
+.python-version

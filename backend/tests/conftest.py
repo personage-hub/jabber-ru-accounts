@@ -1,35 +1,34 @@
-from collections.abc import Iterator
+import typing
 
+import modern_di_litestar
 import pytest
-from litestar import Litestar
-from litestar.testing import TestClient
+from asgi_lifespan import LifespanManager
+from httpx import ASGITransport, AsyncClient
 
-from jabber_accounts.app import create_app
-from jabber_accounts.captcha import DummyCaptcha
-from jabber_accounts.config import Settings
-from jabber_accounts.ejabberd import FakeEjabberdClient
-from jabber_accounts.mail import InMemoryMailSender
-from jabber_accounts.services import Services
+from app.application import build_app
 
 
-@pytest.fixture
-def settings() -> Settings:
-    return Settings(database_url="sqlite+aiosqlite:///:memory:")
+if typing.TYPE_CHECKING:
+    import litestar
+    import modern_di
 
 
 @pytest.fixture
-def services() -> Services:
-    return Services(
-        captcha=DummyCaptcha(), ejabberd=FakeEjabberdClient(), mail=InMemoryMailSender()
-    )
+async def app() -> typing.AsyncIterator[litestar.Litestar]:
+    app_ = build_app()
+    async with LifespanManager(app_):  # ty: ignore[invalid-argument-type]
+        yield app_
 
 
 @pytest.fixture
-def app(settings: Settings, services: Services) -> Litestar:
-    return create_app(settings, services)
+async def client(app: litestar.Litestar) -> typing.AsyncIterator[AsyncClient]:
+    async with AsyncClient(
+        transport=ASGITransport(app=app),  # ty: ignore[invalid-argument-type]
+        base_url="http://test",
+    ) as client:
+        yield client
 
 
 @pytest.fixture
-def client(app: Litestar) -> Iterator[TestClient[Litestar]]:
-    with TestClient(app=app) as test_client:
-        yield test_client
+def di_container(app: litestar.Litestar) -> modern_di.Container:
+    return modern_di_litestar.fetch_di_container(app)

@@ -1,40 +1,49 @@
-import asyncio
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy import URL, create_engine
+from sqlalchemy.pool import NullPool
 
-from jabber_accounts.config import get_settings
-from jabber_accounts.db import metadata
+from app.models import METADATA
+from app.settings import settings
+
+
+def get_dsn() -> URL:
+    db_dsn = settings.db_dsn_parsed
+    return db_dsn.set(drivername="postgresql+psycopg")
+
 
 config = context.config
+
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-DATABASE_URL = get_settings().database_url
+target_metadata = METADATA
 
 
 def run_migrations_offline() -> None:
-    context.configure(url=DATABASE_URL, target_metadata=metadata, literal_binds=True)
+    context.configure(
+        url=get_dsn(),
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+    )
+
     with context.begin_transaction():
         context.run_migrations()
 
 
-def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=metadata)
-    with context.begin_transaction():
-        context.run_migrations()
+def run_migrations_online() -> None:
+    connectable = create_engine(get_dsn(), poolclass=NullPool)
 
+    with connectable.connect() as connection:
+        context.configure(connection=connection, target_metadata=target_metadata)
 
-async def run_migrations_online() -> None:
-    engine = create_async_engine(DATABASE_URL)
-    async with engine.connect() as connection:
-        await connection.run_sync(do_run_migrations)
-    await engine.dispose()
+        with context.begin_transaction():
+            context.run_migrations()
 
 
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    asyncio.run(run_migrations_online())
+    run_migrations_online()

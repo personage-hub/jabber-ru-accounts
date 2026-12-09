@@ -1,5 +1,3 @@
-/** Тонкий клиент JSON API. Любая ошибка превращается в понятный текст для пользователя. */
-
 export const GENERIC_ERROR = "Что-то пошло не так, попробуйте позже.";
 
 export class ApiError extends Error {
@@ -25,9 +23,9 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
 
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const data = (body ?? {}) as { error?: unknown; incident_id?: string };
+    const data = (body ?? {}) as { detail?: unknown; incident_id?: string };
     const message =
-      response.status < 500 && typeof data.error === "string" ? data.error : GENERIC_ERROR;
+      response.status < 500 && typeof data.detail === "string" ? data.detail : GENERIC_ERROR;
     throw new ApiError(message, response.status, data.incident_id);
   }
   return body as T;
@@ -38,4 +36,4 @@ export interface PublicConfig {
   xmpp_host: string;
 }
 
-export const getPublicConfig = () => apiRequest<PublicConfig>("/api/config");
+export const getPublicConfig = () => apiRequest<PublicConfig>("/api/config/");
