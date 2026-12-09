@@ -1,0 +1,12 @@
+# Локальная разработка: PostgreSQL и Redis.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: jabber
+      POSTGRES_PASSWORD: jabber
+      POSTGRES_DB: jabber_accounts
+    ports: ["5432:5432"]
+  redis:
+    image: redis:8
+    ports: ["6379:6379"]

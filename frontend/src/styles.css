@@ -1,0 +1,21 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1a202c;
+  background: #f7fafc;
+  --accent: #2b6cb0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell-header { padding: 1rem; background: #fff; border-bottom: 1px solid #e2e8f0; }
+.logo { font-weight: 700; font-size: 1.25rem; color: var(--accent); text-decoration: none; }
+.shell-main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+/* Кнопки крупные, чтобы на телефоне в них было легко попасть. */
+.button {
+  display: inline-block; min-height: 44px; padding: 0.7rem 1.2rem; border-radius: 8px;
+  border: 1px solid var(--accent); color: var(--accent); background: #fff;
+  text-decoration: none; font-size: 1rem;
+}
+.button-primary { background: var(--accent); color: #fff; }
+.button-link { border-color: transparent; }
+@media (max-width: 480px) { .actions .button { flex: 1 1 100%; text-align: center; } }
